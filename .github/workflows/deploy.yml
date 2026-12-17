@@ -1,0 +1,31 @@
+
+name: Deploy Website to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, X64]
+
+    steps:
+      - name: Download Website ZIP
+        run: |
+          curl -L --fail \
+          -H "Authorization: Bearer ${{ github.token }}" \
+          -H "Accept: application/vnd.github+json" \
+          "https://api.github.com/repos/${{ github.repository }}/zipball/${{ github.sha }}" \
+          -o website.zip
+
+      - name: Extract Website
+        run: |
+          unzip -o -j website.zip '*/index.html' -d /var/www/html
+          chmod 644 /var/www/html/index.html
+
+      - name: Deployment Complete
+        run: echo "Website deployed successfully!"
